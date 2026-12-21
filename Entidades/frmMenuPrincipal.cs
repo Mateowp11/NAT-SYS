@@ -26,20 +26,59 @@ namespace NatSys.UI
         private void AplicarPermisosPorRol()
         {
             bool esEntrenador = _sesion.Usuario?.Persona is Entrenador;
+            var seguridad = GestorSeguridad.GetInstancia();
 
             btnGestorTorneos.Enabled = esEntrenador;
             btnGestorAtletas.Enabled = esEntrenador;
             btnGestorMarcas.Enabled = esEntrenador;
             btnCalcularPasajes.Enabled = esEntrenador;
 
-            btnGestorUsuarios.Enabled = esEntrenador
-                && GestorSeguridad.GetInstancia().VerificarPermiso(_sesion.Usuario, "GESTIONAR_USUARIOS");
+            // Las opciones de administracion (permisos 6 y 7, que solo tiene el
+            // grupo Administradores) directamente no se muestran a quien no
+            // las puede usar: no tiene sentido verlas deshabilitadas.
+            bool puedeGestionarUsuarios = esEntrenador
+                && seguridad.VerificarPermiso(_sesion.Usuario, "GESTIONAR_USUARIOS");
+            bool puedeGestionarGrupos = esEntrenador
+                && seguridad.VerificarPermiso(_sesion.Usuario, "GESTIONAR_GRUPOS");
 
-            btnGestorGrupos.Enabled = esEntrenador
-                && GestorSeguridad.GetInstancia().VerificarPermiso(_sesion.Usuario, "GESTIONAR_GRUPOS");
+            btnGestorUsuarios.Visible = puedeGestionarUsuarios;
+            btnGestorGrupos.Visible = puedeGestionarGrupos;
+
             // btnReportes y btnCambiarClave quedan habilitados para todos los
             // que inician sesion (administrador y entrenadores; los atletas
             // no usan el sistema: reciben su plan exportado en PDF).
+
+            // La fila de abajo se vuelve a centrar con los botones que quedaron.
+            // Se arma la lista con los mismos bool de arriba y no preguntando
+            // boton.Visible: mientras la ventana no se muestra, Visible da
+            // false para todos sus controles, aunque esten marcados visibles.
+            var filaInferior = new List<Button>();
+            if (puedeGestionarUsuarios) filaInferior.Add(btnGestorUsuarios);
+            if (puedeGestionarGrupos) filaInferior.Add(btnGestorGrupos);
+            filaInferior.Add(btnCambiarClave);
+            filaInferior.Add(btnSalir);
+
+            CentrarFila(filaInferior);
+        }
+
+        // Pone los botones uno al lado del otro, centrados en el ancho de la
+        // ventana, con la misma separacion que tienen en el diseño. Como los
+        // botones tienen Anchor = None, al agrandar o maximizar la ventana se
+        // mueven juntos y la fila sigue centrada.
+        private void CentrarFila(List<Button> botones)
+        {
+            // La separacion se mide del diseño (antes de mover nada), asi
+            // sigue siendo correcta aunque la letra agrande la ventana
+            int separacion = btnGestorGrupos.Left - btnGestorUsuarios.Right;
+
+            int anchoFila = botones.Sum(b => b.Width) + separacion * (botones.Count - 1);
+            int x = (ClientSize.Width - anchoFila) / 2;
+
+            foreach (var boton in botones)
+            {
+                boton.Left = x;
+                x += boton.Width + separacion;
+            }
         }
 
         // Abre la gestion de atletas
