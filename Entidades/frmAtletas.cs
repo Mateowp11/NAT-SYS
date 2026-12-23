@@ -171,13 +171,90 @@ namespace NatSys.UI
         }
 
         // Iteracion 2: carga de muchos atletas de una vez desde un Excel.
-        // Al cerrar la ventana de importacion se recarga la lista siempre,
-        // se haya importado algo o no: es mas simple que preguntar.
+        // Igual que "Adjuntar" en el trabajo diario: se elige el archivo y
+        // listo. El formato de la planilla esta en el manual de usuario.
         private void btnImportar_Click(object sender, EventArgs e)
         {
-            using var frmImportar = new frmImportarAtletas();
-            frmImportar.ShowDialog();
+            using var dialogo = new OpenFileDialog
+            {
+                Title = "Elegí la planilla de atletas",
+                Filter = "Excel (*.xlsx)|*.xlsx"
+            };
+
+            if (dialogo.ShowDialog() != DialogResult.OK) return;
+
+            List<FilaImportacionAtleta> filas;
+            try
+            {
+                filas = PlanillaAtletas.LeerFilas(dialogo.FileName);
+            }
+            catch (IOException)
+            {
+                // Excel bloquea el archivo mientras esta abierto
+                MessageBox.Show("No se pudo leer el archivo. Si está abierto en Excel, cerralo y volvé a intentar.",
+                    "No se pudo importar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            catch (ArgumentException ex)
+            {
+                // Falta una columna obligatoria
+                MessageBox.Show(ex.Message, "No se pudo importar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            catch (Exception)
+            {
+                // ClosedXML no pudo abrirlo: no es un .xlsx o esta dañado
+                MessageBox.Show("El archivo no es una planilla de Excel válida.",
+                    "No se pudo importar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (filas.Count == 0)
+            {
+                MessageBox.Show("La planilla no tiene atletas cargados.", "Aviso");
+                return;
+            }
+
+            ResultadoImportacionAtletas resultado;
+            Cursor = Cursors.WaitCursor; // con muchos atletas puede tardar unos segundos
+            try
+            {
+                resultado = GestorAtleta.GetInstancia().ImportarAtletas(filas);
+            }
+            finally
+            {
+                Cursor = Cursors.Default;
+            }
+
             CargarAtletas();
+            MostrarResultadoImportacion(resultado);
+        }
+
+        // Un solo mensaje con el resumen y, si hubo, las filas que fallaron.
+        // Se muestran hasta 15, para que el cuadro no quede mas alto que la pantalla.
+        private void MostrarResultadoImportacion(ResultadoImportacionAtletas resultado)
+        {
+            const int maximoErrores = 15;
+
+            string texto = resultado.Importados == 1
+                ? "Se importó 1 atleta."
+                : $"Se importaron {resultado.Importados} atletas.";
+
+            if (!resultado.Errores.Any())
+            {
+                MessageBox.Show(texto, "Importación terminada", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            texto += "\n\nEstas filas no se cargaron:\n"
+                   + string.Join("\n", resultado.Errores.Take(maximoErrores));
+
+            if (resultado.Errores.Count > maximoErrores)
+                texto += $"\n... y {resultado.Errores.Count - maximoErrores} fila(s) más con errores.";
+
+            texto += "\n\nCorregilas en el Excel y volvé a importarlo: los atletas que ya se cargaron no se duplican.";
+
+            MessageBox.Show(texto, "Importación terminada", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
         private void btnVolver_Click(object sender, EventArgs e)

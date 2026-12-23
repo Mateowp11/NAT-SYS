@@ -226,7 +226,7 @@ namespace NatSys.BLL
                 }
                 else
                 {
-                    problemas.Add($"no existe la prueba \"{nombre}\" (los nombres válidos están en la hoja Pruebas de la plantilla)");
+                    problemas.Add($"no existe la prueba \"{nombre}\" (tiene que escribirse igual que en el sistema, por ejemplo \"100 Crol\")");
                 }
             }
 
