@@ -47,6 +47,7 @@ namespace NatSys.UI
             // Iteracion 2
             GestorGrupoEntrenamiento.Inicializar(connectionString);
             GestorTrabajoDiario.Inicializar(connectionString);
+            GestorResultado.Inicializar(connectionString);
 
             // Antes del login: ¿hay conexion y la base es de esta version?
             // Si no, frmConexion ya le explico el problema al usuario y se sale.
