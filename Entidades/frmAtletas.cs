@@ -170,6 +170,16 @@ namespace NatSys.UI
             CargarAtletas();
         }
 
+        // Iteracion 2: carga de muchos atletas de una vez desde un Excel.
+        // Al cerrar la ventana de importacion se recarga la lista siempre,
+        // se haya importado algo o no: es mas simple que preguntar.
+        private void btnImportar_Click(object sender, EventArgs e)
+        {
+            using var frmImportar = new frmImportarAtletas();
+            frmImportar.ShowDialog();
+            CargarAtletas();
+        }
+
         private void btnVolver_Click(object sender, EventArgs e)
         {
             this.Close();

@@ -24,6 +24,7 @@
             this.btnActivarDesactivar = new System.Windows.Forms.Button();
             this.btnPlanes = new System.Windows.Forms.Button();
             this.btnActualizar = new System.Windows.Forms.Button();
+            this.btnImportar = new System.Windows.Forms.Button();
             this.btnVolver = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dgvAtletas)).BeginInit();
             this.SuspendLayout();
@@ -42,7 +43,7 @@
             this.dgvAtletas.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvAtletas.Name = "dgvAtletas";
             this.dgvAtletas.RowHeadersWidth = 25;
-            this.dgvAtletas.Size = new System.Drawing.Size(790, 300);
+            this.dgvAtletas.Size = new System.Drawing.Size(915, 300);
             this.dgvAtletas.TabIndex = 0;
             //
             // btnNuevo
@@ -111,13 +112,24 @@
             this.btnActualizar.UseVisualStyleBackColor = true;
             this.btnActualizar.Click += new System.EventHandler(this.btnActualizar_Click);
             //
+            // btnImportar (iteracion 2: importacion desde Excel)
+            //
+            this.btnImportar.Location = new System.Drawing.Point(700, 335);
+            this.btnImportar.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+            this.btnImportar.Name = "btnImportar";
+            this.btnImportar.Size = new System.Drawing.Size(125, 35);
+            this.btnImportar.TabIndex = 7;
+            this.btnImportar.Text = "Importar Excel";
+            this.btnImportar.UseVisualStyleBackColor = true;
+            this.btnImportar.Click += new System.EventHandler(this.btnImportar_Click);
+            //
             // btnVolver
             //
-            this.btnVolver.Location = new System.Drawing.Point(710, 335);
+            this.btnVolver.Location = new System.Drawing.Point(835, 335);
             this.btnVolver.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;
             this.btnVolver.Name = "btnVolver";
             this.btnVolver.Size = new System.Drawing.Size(100, 35);
-            this.btnVolver.TabIndex = 7;
+            this.btnVolver.TabIndex = 8;
             this.btnVolver.Text = "Volver";
             this.btnVolver.UseVisualStyleBackColor = true;
             this.btnVolver.Click += new System.EventHandler(this.btnVolver_Click);
@@ -126,9 +138,10 @@
             //
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(830, 390);
+            this.ClientSize = new System.Drawing.Size(955, 390);
             this.CancelButton = this.btnVolver;
             this.Controls.Add(this.btnVolver);
+            this.Controls.Add(this.btnImportar);
             this.Controls.Add(this.btnActualizar);
             this.Controls.Add(this.btnPlanes);
             this.Controls.Add(this.btnActivarDesactivar);
@@ -147,6 +160,7 @@
 
         private System.Windows.Forms.DataGridView dgvAtletas;
         private System.Windows.Forms.Button btnNuevo;
+        private System.Windows.Forms.Button btnImportar;
         private System.Windows.Forms.Button btnModificar;
         private System.Windows.Forms.Button btnEliminar;
         private System.Windows.Forms.Button btnActivarDesactivar;
