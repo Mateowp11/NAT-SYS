@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- Iteracion 2: la aplicacion web donde los atletas cargan sus tiempos
+       (CU-08) desde el celular. Usa las mismas capas que el escritorio:
+       la logica esta en NatSys.BLL, aca solo estan las paginas. -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NatSys.BLL\NatSys.BLL.csproj" />
+    <ProjectReference Include="..\NatSys.Entidades\NatSys.Entidades.csproj" />
+  </ItemGroup>
+
+</Project>

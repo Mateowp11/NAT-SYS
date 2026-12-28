@@ -8,6 +8,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NatSys.DAL;
 using NatSys.Entidades;
 
@@ -146,5 +147,83 @@ namespace NatSys.BLL
         public void AsignarGrupo(int idUsuario, int idGrupo) => _usuarioDAL.AsignarGrupo(idUsuario, idGrupo);
 
         public void QuitarGrupo(int idUsuario, int idGrupo) => _usuarioDAL.QuitarGrupo(idUsuario, idGrupo);
+
+        // ------------------------------------------------------------------
+        // Iteracion 2 - Cuenta del atleta (la crea el propio atleta en la web)
+        // ------------------------------------------------------------------
+
+        // Grupo de seguridad "Atletas": lo carga la migracion con Id fijo
+        // (HasData), asi que el 3 no cambia de una base a otra
+        private const int IdGrupoAtletas = 3;
+
+        // Los atletas activos que todavia no crearon su cuenta, ordenados por
+        // apellido: es la lista de la pagina "Crear mi cuenta"
+        public List<Atleta> ObtenerAtletasSinCuenta()
+        {
+            return _usuarioDAL.ObtenerAtletasSinUsuario()
+                .Where(a => a.EstaActivo())
+                .OrderBy(a => a.Apellido)
+                .ThenBy(a => a.Nombre)
+                .ToList();
+        }
+
+        // El atleta elige su nombre de la lista y una contraseña. El nombre de
+        // usuario lo arma el sistema y se devuelve, para mostrarselo.
+        // No hay pregunta de seguridad: si se olvida la contraseña, el
+        // administrador se la resetea desde Gestion de usuarios.
+        public string CrearCuentaAtleta(int idAtleta, string clave, string confirmacion)
+        {
+            var atleta = ObtenerAtletasSinCuenta().FirstOrDefault(a => a.IdPersona == idAtleta)
+                ?? throw new ArgumentException(
+                    "Elegí tu nombre de la lista. Si no aparecés, avisale a tu entrenador.");
+
+            if (clave != confirmacion)
+                throw new ArgumentException("Las dos contraseñas no coinciden.");
+
+            // Las mismas reglas que en todo el sistema: 8 caracteres, letras y numeros
+            if (!PasswordHasher.CumpleRequisitos(clave, out string mensajeError))
+                throw new ArgumentException(mensajeError);
+
+            string nombreUsuario = GenerarNombreUsuario(atleta.Nombre, atleta.Apellido);
+
+            var usuario = new Usuario
+            {
+                IdPersona = atleta.IdPersona,
+                NombreUsuario = nombreUsuario,
+                Clave = PasswordHasher.HashPassword(clave),
+                Estado = "activo",
+                IntentosFallidos = 0,
+                PreguntaSeguridad = "",
+                RespuestaSeguridadHash = "",
+                ClaveProvisoria = false
+            };
+
+            _usuarioDAL.CrearUsuario(usuario, new List<int> { IdGrupoAtletas });
+            return nombreUsuario;
+        }
+
+        // nombre.apellido con el nombre y el apellido completos, sin acentos
+        // ni espacios: "María José" + "García López" -> "mariajose.garcialopez".
+        // Si ya existe, se le agrega un numero: mariajose.garcialopez2, 3...
+        private string GenerarNombreUsuario(string nombre, string apellido)
+        {
+            string usuarioBase = $"{SoloLetrasYNumeros(nombre)}.{SoloLetrasYNumeros(apellido)}";
+
+            string candidato = usuarioBase;
+            int numero = 2;
+            while (_usuarioDAL.ObtenerPorNombreUsuario(candidato) != null)
+            {
+                candidato = usuarioBase + numero;
+                numero++;
+            }
+
+            return candidato;
+        }
+
+        private static string SoloLetrasYNumeros(string texto)
+        {
+            // ComparadorTexto ya saca acentos y pasa a minusculas ("ñ" queda "n")
+            return new string(ComparadorTexto.Normalizar(texto).Where(char.IsLetterOrDigit).ToArray());
+        }
     }
 }

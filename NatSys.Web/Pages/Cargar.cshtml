@@ -1,0 +1,60 @@
+﻿@page "{idTrabajo:int}"
+@model CargarModel
+@{
+    ViewData["Title"] = "Cargar tiempos";
+}
+
+<h1>Trabajo principal</h1>
+<p class="subtitulo">@Model.Trabajo.Grupo.Nombre · @Model.Trabajo.Fecha.ToString("dd/MM/yyyy")</p>
+
+@if (TempData["Mensaje"] is string mensaje)
+{
+    <div class="aviso aviso-ok">@mensaje</div>
+}
+else if (Model.YaHabiaCargado)
+{
+    @* PE-01 -> CU-08-EXT-01 *@
+    <div class="aviso">Ya cargaste este trabajo: podés corregir tus tiempos y volver a enviarlos.</div>
+}
+
+@if (Model.Error != null)
+{
+    @* CU-08 CA-02 y CA-03 *@
+    <div class="aviso aviso-error">@Model.Error</div>
+}
+
+<form method="post">
+    @foreach (var bloque in Model.Trabajo.Bloques)
+    {
+        <section class="bloque">
+            <h2>@bloque.Descripcion</h2>
+            <p class="detalle">@bloque.Repeticiones x @bloque.Distancia m</p>
+
+            <div class="tiempos">
+                @for (int i = 0; i < bloque.Repeticiones; i++)
+                {
+                    string nombre = CargarModel.NombreCampo(bloque.IdBloque, i);
+                    <label class="@(Model.CamposConError.Contains(nombre) ? "con-error" : "")">
+                        <span>@(i + 1)</span>
+                        <input name="@nombre" value="@Model.Tiempos[bloque.IdBloque][i]"
+                               inputmode="decimal" autocomplete="off" />
+                    </label>
+                }
+            </div>
+        </section>
+    }
+
+    <p class="ayuda">Escribí cada tiempo como 32.50 o 1.05.30. Si no hiciste una repetición, dejala vacía.</p>
+
+    <button type="submit" class="boton">Enviar</button>
+
+    @if (Model.YaHabiaCargado)
+    {
+        @* CU-08-EXT-01 CA-01: no guarda nada y vuelve a mostrar lo guardado *@
+        <a class="boton-secundario" asp-page="/Cargar" asp-route-idTrabajo="@Model.Trabajo.IdTrabajo">Descartar cambios</a>
+    }
+    @if (Model.HayOtrosTrabajos)
+    {
+        <a class="boton-secundario" asp-page="/Index">Elegir otro trabajo</a>
+    }
+</form>

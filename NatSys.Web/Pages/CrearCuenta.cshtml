@@ -1,0 +1,41 @@
+﻿@page
+@model CrearCuentaModel
+@{
+    ViewData["Title"] = "Crear mi cuenta";
+}
+
+<h1>Crear mi cuenta</h1>
+<p class="subtitulo">Es una sola vez. Después entrás con tu usuario y tu contraseña.</p>
+
+@if (Model.Error != null)
+{
+    <div class="aviso aviso-error">@Model.Error</div>
+}
+
+@if (!Model.Atletas.Any())
+{
+    <div class="aviso">No hay atletas sin cuenta. Si todavía no creaste la tuya, avisale a tu entrenador.</div>
+}
+else
+{
+    <form method="post" class="formulario">
+        <label>
+            ¿Quién sos?
+            <select asp-for="IdAtleta" asp-items="Model.Atletas">
+                <option value="0">Elegí tu nombre</option>
+            </select>
+        </label>
+        <label>
+            Elegí una contraseña
+            <input asp-for="Clave" type="password" autocomplete="new-password" />
+            <small>Al menos 8 caracteres, con letras y números.</small>
+        </label>
+        <label>
+            Repetila
+            <input asp-for="Confirmacion" type="password" autocomplete="new-password" />
+        </label>
+        <button type="submit" class="boton">Crear cuenta</button>
+    </form>
+}
+
+<p class="pie">¿Ya tenés cuenta? <a asp-page="/Login">Entrá</a></p>

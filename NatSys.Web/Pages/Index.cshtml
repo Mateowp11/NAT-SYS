@@ -1,0 +1,31 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Trabajos de hoy";
+}
+
+@if (TempData["Mensaje"] is string mensaje)
+{
+    <div class="aviso aviso-ok">@mensaje</div>
+}
+
+@if (Model.Trabajos.Count == 0)
+{
+    @* CU-08 CA-01 *@
+    <h1>Hoy no hay tiempos para cargar</h1>
+    <p class="subtitulo">Ninguno de tus grupos tiene un trabajo de pileta para hoy. Cuando tu entrenador lo cargue, va a aparecer acá.</p>
+}
+else
+{
+    @* CU-08 paso 3: mas de un trabajo (por ejemplo, doble turno) *@
+    <h1>¿Qué trabajo hiciste?</h1>
+    <p class="subtitulo">Hoy hay más de un trabajo en tus grupos. Elegí el tuyo.</p>
+
+    @foreach (var trabajo in Model.Trabajos)
+    {
+        <a class="tarjeta" asp-page="/Cargar" asp-route-idTrabajo="@trabajo.IdTrabajo">
+            <strong>@trabajo.Grupo.Nombre</strong>
+            <span>@string.Join(" + ", trabajo.Bloques.Select(b => $"{b.Repeticiones}x{b.Distancia} {b.Descripcion}"))</span>
+        </a>
+    }
+}

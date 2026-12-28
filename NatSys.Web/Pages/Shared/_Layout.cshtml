@@ -1,0 +1,28 @@
+﻿@* El "molde" de todas las paginas: la barra de arriba y el lugar donde
+   va cada pagina (RenderBody). Es como un formulario base. *@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    @* Sin esta linea, el celular muestra la pagina como si fuera de PC, chiquita *@
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - NAT-SYS</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="barra">
+        <span class="marca">NAT-SYS</span>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <form method="post" asp-page="/Salir" class="salir">
+                <span>Hola, @User.Nombre()</span>
+                <button type="submit" class="enlace">Salir</button>
+            </form>
+        }
+    </header>
+
+    <main class="contenido">
+        @RenderBody()
+    </main>
+</body>
+</html>
